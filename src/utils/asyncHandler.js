@@ -1,0 +1,30 @@
+// ye ek wrapper function hai jo ki kisi b async function ko
+// leta hai aur execute krke de deta hai
+
+const asyncHandler=(requestHandler)=>{
+    (req,res,next)=>{
+        Promise.resolve(requestHandler(req,res,next)).
+        catch((err)=>next(err))
+    }
+
+}
+ export {asyncHandler}
+
+ // const asyncHandler = () => {}
+// const asyncHandler = (func) => () => {}
+// const asyncHandler = (func) => async () => {}
+
+ 
+ /*
+    const asyncHandler=(fn)=>async(req,res,next)=>{
+    try{
+        await fn(req,res,next)
+    }catch(error){
+        res.status(error.code|| 500).json({
+            success:false,
+            message:error.message
+        })
+    }
+ }
+    //ek function accept kr lete h uske upar ek higher order function execute krte hai
+*/
