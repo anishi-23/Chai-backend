@@ -6,6 +6,9 @@ class ApiResponse{
         this.success= statusCode<400
     }
 }
+
+
+export {ApiResponse}
 /*
 status code in http
 1. Informational responses ( 100 - 199)

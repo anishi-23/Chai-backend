@@ -2,7 +2,7 @@ class ApiError extends Error{
 constructor(
     statusCode,
     message="Something went wrong",
-    error=[],
+    errors=[],
     stack=""
 ){
     super(message)
@@ -15,7 +15,7 @@ constructor(
     if(stack){
         this.stack=stack
     }else{
-        Error.captureStackTrace(this,this.constructore)
+        Error.captureStackTrace(this,this.constructor)
     }
 }
 }
