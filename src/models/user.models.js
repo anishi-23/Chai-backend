@@ -48,15 +48,15 @@ const userSchema = new Schema(
     { timestamps: true }
 );
  
- userSchema.pre("save", async function(next) {
-    if(!this.isModified("password")) return next();
-    this.password=  await bcrypt.hash(this.password,10)
-    // jub bhi data save hua to password hash krke save ho jayega iske liye if condition lagani padegi
-    next()
+ userSchema.pre("save", async function() {
+    if(!this.isModified("password")) return
+
+    this.password = await bcrypt.hash(this.password, 10)
  })
  // jub bhi data save hone wala ho to ye hook chala do 
  // ye middleware h to next ka flag to paas hoga hi
-
+// No next() is needed because Mongoose automatically waits for the returned promise.
+//Use next() only with callback middleware:
  userSchema.methods.isPasswordCorrect= async function(password){
     return await bcrypt.compare(password,this.password)
     // yaha pe bcrypt apne pass present aur mile input ke password ki string ko compare krte hai ki correct hai ki n 

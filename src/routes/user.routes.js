@@ -1,5 +1,5 @@
 import {Router} from "express";
-import {registerUser} from "../controllers/user.controllers.js"
+import {loginUser, logoutUser, registerUser} from "../controllers/user.controllers.js"
 import { upload } from "../middlewares/multer.middleware.js";
 
 const router=Router()
@@ -22,5 +22,10 @@ router.route("/register").post(
  
  //http://localhost:8000/users/register
  //iske baad /register lagate hi register method call ho jayega
+router.route("/login").post(loginUser)
 
+// secured Routes
+router.route("/logout").post(verifyJWT,logoutUser)
+// login aur logout dono controller me likhe h user.controller.js me
+// verifyJWT ye humne middleware attach kr diya logout hone s pehle hi
 export default router

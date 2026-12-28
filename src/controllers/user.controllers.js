@@ -6,6 +6,27 @@ import {User} from "../models/user.models.js"
 import {uploadOnCloudinary} from "../utils/cloudinary.js"
 import { ApiResponse } from "../utils/ApiResponse.js"
 //{} laga ke call krte hai jub humne export default na kiya ho tab
+
+const generateAccessAndRefreshToken = async(userId)=>{
+  try{
+    const user = await  User.findOne(userId)
+    const accessToken = user.generateAccessToken()
+    const refreshToken= user.generateRefreshToken()
+    // methods already present in user.model.js
+
+    user.refreshToken = refreshToken
+    //user ke andr refresh token add kr diya database me save kra liya
+  await user.save({validateBeforeSave:false})
+    // user save kra diya ,validateBeforeSave:false ye isilye use krte h jisse password aur encrypted data na chala jaye
+
+    return {accessToken, refreshToken}
+  } catch(error){
+    throw new ApiError(500,"Something went wrong while generating access and refresh tokens")
+  }
+}
+
+
+
 const registerUser = asyncHandler( async(req,res)=>{
    // steps to create user
     // get user details from frontend
@@ -30,7 +51,7 @@ const registerUser = asyncHandler( async(req,res)=>{
     */
    if(
     [fullname,email,username,password].some((field)=>
-    field?.trim==="")
+    typeof field !== "string" || field.trim() === "")
     //.some method true ya false return krta hai agae field hai aur trim krne ke baad empty h mtlb error return krna h
    ){
     throw new ApiError(400,"all fields are required")
@@ -38,7 +59,7 @@ const registerUser = asyncHandler( async(req,res)=>{
 
 
    // check user already exists or not
-   const existedUser= User.findOne({
+   const existedUser=  await User.findOne({
     $or:[{username},{email}]
    })
    // we have 2 unique identifiers here
@@ -48,10 +69,10 @@ const registerUser = asyncHandler( async(req,res)=>{
 
 
    // check for images
-    const avatarLocalPath = req.files?.avatar[0]?.path;
+    const avatarLocalPath = req.files?.avatar?.[0]?.path;
    //avtar file ke pehle object ke andr file ka sara path pta krne ke liye
    // req.file multer ka method h
-  const coverImageLocalPath = req.files?.coverImage[0]?.path;
+  const coverImageLocalPath = req.files?.coverImage?.[0]?.path;
    if(!avatarLocalPath){
     throw new ApiError(400,"Avatar file is required")
    }
@@ -93,6 +114,110 @@ const registerUser = asyncHandler( async(req,res)=>{
 })
 
 
+
+
+
+const loginUser= asyncHandler( async(req,res)=>{
+  // req body->data req.body s data le aao
+  // username or email based access 
+  // find the user 
+  //password check krayenge
+  //access token and refresh token generate krke user ko bhejna padega
+  // send the tokens in cookies
+  //response bhej do ki succeffully login hogya
+
+  //1
+  const {username,email,password} = req.body
+
+  //2
+  if(!username || !email){
+    throw new ApiError(400, " username or password is required")
+  }
+
+    //3
+   const user=  await User.findOne({
+      $or :[{username},{email}]
+    })
+    if(!user){
+      throw new ApiError(400,"user not found")
+    }
+    // hum mongoose ke methods jaise ki findone aur ye sub humesha User s access kr lenge lekin
+    //jo humne khud methods bnaye h jaise ki generateToken or isPassword correct vo
+    //humne khud bnaye h isilye vo humare user instance s acces honge naa ki User s
+
+  const isPasswordValid=  await user.isPasswordCorrect(password)
+
+  if(!isPasswordValid){
+    throw new ApiError(401,"invalid user credentials")
+    //ye isPasswordCorrect method already humne user.model.js me bnaya hua h jo yaha use kr rhe h
+
+  }
+   const {accessToken , refreshToken} = await generateAccessAndRefreshToken(user._id)
+
+   const loggedInUser = await User.findOne(user._id).select(
+    "-password -refreshToken"
+   )
+   // hum user ko password aur refreshToken n bhejna chahte hai
+
+   // we will send cookies
+   const options ={
+    httpOnly:true,
+    secure:true
+    // ye dono true krne s ye cookies frontend s modify n hoskti h sirf server s hoskti h
+
+   }
+  // cookies (or HTTP cookies) are small text files that a website stores on your device through your browser to remember information about you across page loads and visits.
+   //Because HTTP is stateless—meaning each request a browser sends to a server is treated as completely independent—cookies give websites a way to maintain continuity.
+   return res
+   .status(200)
+   .cookie("accessToken" , accessToken,options)
+     .cookie("refreshToken", refreshToken,options)
+     .json(
+      new ApiResponse(
+        200,
+        {
+          user:loggedInUser,refreshToken,accessToken
+        },
+        "User logged in successfully"
+      )
+     )
+
+})
+
+
+
+
+
+const logoutUser = asyncHandler(async(req,res)=>{
+  // humne app.js me app.use(cookie-parser()) lgaya tha jisse hum yaha pe .cookies krke access kr paye
+ await User.findByIdAndUpdate(
+    req.user._id,
+    {
+      $set: {
+        refreshToken: undefined
+        // jo humare pass refresh token aaya usko dobara s undefined kr do
+      }
+    },
+    {
+      new: true
+    }
+  )
+
+  const options ={
+    httpOnly:true,
+    secure:true
+    // ye dono true krne s ye cookies frontend s modify n hoskti h sirf server s hoskti h
+  }
+
+  return res
+    .status(200)
+    .clearCookie("accessToken", options)
+    .clearCookie("refreshToken", options)
+    .json(new ApiResponse(200, {}, "User logged out successfully"))
+    // ab sara cookie vookie sub delete kr do
+})
 export {
     registerUser,
+    loginUser,
+    logoutUser
 }

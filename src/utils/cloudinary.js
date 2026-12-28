@@ -20,6 +20,9 @@ const uploadOnCloudinary = async(localFilePath)=>{
 })
 // file upload hogyi hai successfully
 console.log("File is uploaded on cloudinary", response.url);
+fs.unlinkSync(localFilePath)
+// isse agr file upload hui h fir bhi remove ho jayegi 
+//kyuki otherwise cloudinary clutter ho jayega bina mtlb ke
 return response;
     } catch(error){
         fs.unlinkSync(localFilePath)
