@@ -1,0 +1,40 @@
+$kind: http-request
+description: ""
+url: "{{server}}/users/register"
+method: POST
+body:
+  type: formdata
+  content:
+    - type: text
+      key: fullname
+      value: Anishi
+      description: ""
+      disabled: false
+    - type: text
+      key: email
+      value: anishi@email.com
+      description: ""
+      disabled: false
+    - type: text
+      key: password
+      value: "234567"
+      description: ""
+      disabled: false
+    - type: text
+      key: username
+      value: ani-23
+      description: ""
+      disabled: false
+    - type: file
+      key: avatar
+      src:
+        - /C:/Users/anshi/OneDrive/Pictures/Camera Roll/WIN_20260801_15_49_47_Pro.jpg
+      description: ""
+      disabled: false
+    - type: file
+      key: coverImage
+      src:
+        - /C:/Users/anshi/OneDrive/Pictures/Camera Roll/WIN_20260801_15_48_59_Pro.jpg
+      description: ""
+      disabled: false
+order: 4000

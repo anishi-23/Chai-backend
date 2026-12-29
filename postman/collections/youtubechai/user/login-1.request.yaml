@@ -1,0 +1,17 @@
+$kind: http-request
+name: login
+description: ""
+url: "{{server}}/users/login"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\":\"anishi@email.com\",\r
+
+    \    \"password\":\"234567\"\r
+
+    \r
+
+    }"
+order: 2000

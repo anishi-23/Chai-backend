@@ -6,10 +6,11 @@ import {User} from "../models/user.models.js"
 import {uploadOnCloudinary} from "../utils/cloudinary.js"
 import { ApiResponse } from "../utils/ApiResponse.js"
 //{} laga ke call krte hai jub humne export default na kiya ho tab
+import jwt from "jsonwebtoken"
 
 const generateAccessAndRefreshToken = async(userId)=>{
   try{
-    const user = await  User.findOne(userId)
+    const user = await  User.findById(userId)
     const accessToken = user.generateAccessToken()
     const refreshToken= user.generateRefreshToken()
     // methods already present in user.model.js
@@ -130,7 +131,7 @@ const loginUser= asyncHandler( async(req,res)=>{
   const {username,email,password} = req.body
 
   //2
-  if(!username || !email){
+  if(!username && !email){
     throw new ApiError(400, " username or password is required")
   }
 
@@ -154,7 +155,7 @@ const loginUser= asyncHandler( async(req,res)=>{
   }
    const {accessToken , refreshToken} = await generateAccessAndRefreshToken(user._id)
 
-   const loggedInUser = await User.findOne(user._id).select(
+const loggedInUser = await User.findById(user._id).select(
     "-password -refreshToken"
    )
    // hum user ko password aur refreshToken n bhejna chahte hai
@@ -164,7 +165,7 @@ const loginUser= asyncHandler( async(req,res)=>{
     httpOnly:true,
     secure:true
     // ye dono true krne s ye cookies frontend s modify n hoskti h sirf server s hoskti h
-
+    
    }
   // cookies (or HTTP cookies) are small text files that a website stores on your device through your browser to remember information about you across page loads and visits.
    //Because HTTP is stateless—meaning each request a browser sends to a server is treated as completely independent—cookies give websites a way to maintain continuity.
@@ -216,8 +217,58 @@ const logoutUser = asyncHandler(async(req,res)=>{
     .json(new ApiResponse(200, {}, "User logged out successfully"))
     // ab sara cookie vookie sub delete kr do
 })
+
+
+
+// yaha pe user ka end point hoga jaha pe vo token refresh karayega
+const refreshAccessToken = asyncHandler(async(req,res)=>{
+  const incomingRefreshToken = req.cookies.refreshToken || req.body.refreshToken
+  if(!incomingRefreshToken){
+    throw new ApiError(401,"unauthorized request")
+  }
+  // agr hume token mil gya h user s to jwt ki help s usko decode kr lenge
+ try {
+   const decodedToken= jwt.verify(
+     incomingRefreshToken,
+     process.env.REFRESH_TOKEN_SECRET
+   )
+   // refresh token jo ki user.models.js me bna h usme sirf humare paas id ayegi
+   //isilye id ko retrieve krenge
+   const user= await User.findById(decodedToken?._id)
+ 
+   if(!user){
+     throw new ApiError(401, "unauthorized refresh token")
+   }
+   if(incomingRefreshToken!=user?.refreshToken){
+     throw new ApiError(401,"Refresh token is expired or used")
+   }
+ 
+   const options={
+     httpOnly:true,
+     secure:true
+   }
+   // naya refresh token generate krke de denge firse user ko
+  const {accessToken,newRefreshToken}= await generateAccessAndRefreshToken(user._id)
+ 
+   return res
+   .status(200)
+   .cookie("accessToken", accessToken,options)
+   .cookie("refreshToken", newRefreshToken,options)
+   .json(
+     new ApiResponse(
+       200,
+       {accessToken,refreshToken:newRefreshToken},
+       "access token refreshed successfully"
+     )
+   )
+ } catch (error) {
+  throw new ApiError(401,error?.message||
+    "Invalid refresh token")
+ }
+})
 export {
     registerUser,
     loginUser,
-    logoutUser
+    logoutUser,
+    refreshAccessToken
 }

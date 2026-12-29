@@ -85,9 +85,9 @@ const userSchema = new Schema(
             // payload likhna h mtlb token generate krne ke liye ky ky cheez lagegi
             _id: this._id
         },
-        process.env.ACCESS_REFRESH_SECRET,
+        process.env.REFRESH_TOKEN_SECRET,
         {
-            expiresIn:process.env.ACCESS_REFRESH_EXPIRY
+            expiresIn:process.env.REFRESH_TOKEN_EXPIRY
         }
     )
   }
