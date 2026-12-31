@@ -1,0 +1,224 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #0a0a0b;
+  --color-obsidian-soft: #111113;
+  --color-obsidian-panel: #141416;
+  --color-obsidian-elevated: #1b1b1e;
+  --color-amber-glow: #d9a066;
+  --color-amber-bright: #f2c98a;
+  --color-amber-deep: #9e6b36;
+  --color-cream: #faf8f4;
+  --color-cream-soft: #f3efe6;
+  --color-champagne: #e8cfa0;
+  --color-rose-aura: #c46a96;
+  --color-plum-edge: #1b1019;
+  --color-signal-blue: #60a5fa;
+  --color-signal-emerald: #34d399;
+  --color-signal-coral: #f87171;
+  --color-signal-violet: #a78bfa;
+  --color-ink-primary: #f5f3ef;
+  --color-ink-secondary: #a19d96;
+  --color-ink-muted: #6e6a64;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --ease-mesh: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #0a0a0b;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #0a0a0b;
+  color: #f5f3ef;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+/* Subtle film grain overlay matching the editorial mesh aesthetic */
+.mesh-grain {
+  position: relative;
+}
+.mesh-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.7) 0.6px, transparent 0.6px);
+  background-size: 3px 3px;
+  mix-blend-mode: overlay;
+  z-index: 1;
+}
+
+/* Radiant light section matching Image 2 (cream + champagne gold + dusky rose/magenta corner) */
+.mesh-radiant-light {
+  background:
+    radial-gradient(65% 65% at 18% 58%, rgba(255, 255, 255, 0.96) 0%, rgba(242, 224, 184, 0.72) 28%, rgba(186, 146, 98, 0.36) 54%, rgba(20, 14, 18, 0) 76%),
+    radial-gradient(58% 62% at 88% 96%, rgba(196, 106, 150, 0.92) 0%, rgba(154, 72, 120, 0.62) 34%, rgba(56, 30, 52, 0.28) 62%, transparent 82%),
+    radial-gradient(55% 48% at 12% 96%, rgba(24, 18, 16, 0.92) 0%, rgba(64, 48, 36, 0.55) 36%, transparent 72%),
+    radial-gradient(70% 70% at 80% 10%, rgba(250, 240, 214, 0.92) 0%, rgba(233, 213, 174, 0.55) 45%, rgba(248, 244, 236, 0.9) 100%),
+    linear-gradient(135deg, #c7b08a 0%, #f5f0e6 38%, #fbf9f5 62%, #d49bb4 100%);
+}
+
+/* Radiant feed section matching Image 3 (warm sunlit champagne + peach mist) */
+.mesh-feed-light {
+  background:
+    radial-gradient(48% 52% at 14% 8%, rgba(246, 220, 160, 0.85) 0%, rgba(250, 246, 238, 0) 72%),
+    radial-gradient(50% 60% at 96% 18%, rgba(244, 206, 140, 0.62) 0%, rgba(250, 246, 238, 0) 70%),
+    radial-gradient(46% 52% at 94% 66%, rgba(238, 174, 184, 0.58) 0%, rgba(250, 246, 238, 0) 72%),
+    linear-gradient(180deg, #faf7f0 0%, #f8f5ef 55%, #f5f0e7 100%);
+}
+
+/* Ambient amber glow for the right edge of the dark 3-column workspace (Image 5) */
+.mesh-workspace-backdrop {
+  background:
+    radial-gradient(36% 48% at 96% 96%, rgba(217, 152, 82, 0.44) 0%, rgba(158, 107, 54, 0.16) 44%, transparent 78%),
+    radial-gradient(28% 36% at 4% 2%, rgba(255, 255, 255, 0.04) 0%, transparent 70%),
+    #0a0a0b;
+}
+
+/* Frosted floating pill nav */
+.mesh-nav-pill-dark {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.04) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 12px 32px rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.mesh-nav-pill-light {
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(17, 17, 16, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 10px 28px rgba(48, 34, 20, 0.08);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* Signature double-bezel white glowing CTA button (Image 4) */
+.mesh-hero-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.05));
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 0 38px rgba(255, 240, 214, 0.2),
+    0 18px 40px rgba(0, 0, 0, 0.55);
+  transition: transform 320ms var(--ease-mesh), box-shadow 320ms var(--ease-mesh);
+}
+
+.mesh-hero-cta:hover {
+  transform: translateY(-2px) scale(1.015);
+  box-shadow:
+    0 0 54px rgba(242, 201, 138, 0.36),
+    0 22px 48px rgba(0, 0, 0, 0.65);
+}
+
+.mesh-hero-cta-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.82rem 2rem;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #ffffff 0%, #f1ede6 100%);
+  color: #0a0a0b;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  box-shadow: inset 0 1px 0 #ffffff, 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+/* Luminous glowing avatar ring */
+.mesh-avatar-glow {
+  box-shadow:
+    0 0 0 2px rgba(255, 242, 214, 0.9),
+    0 0 18px rgba(217, 160, 102, 0.75),
+    0 0 42px rgba(242, 201, 138, 0.35);
+}
+
+/* Smooth glass dark card */
+.mesh-glass-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.018) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: border-color 280ms var(--ease-mesh), background-color 280ms var(--ease-mesh), transform 280ms var(--ease-mesh);
+}
+
+.mesh-glass-card:hover {
+  border-color: rgba(217, 160, 102, 0.28);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.025) 100%);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(217, 160, 102, 0.38);
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+@keyframes orbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes shimmerLine {
+  0% { stroke-dashoffset: 160; }
+  100% { stroke-dashoffset: 0; }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6.5s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 3.6s ease-in-out infinite;
+}
+
+.animate-orbit-slow {
+  animation: orbitSpin 58s linear infinite;
+}
+
+.animate-orbit-reverse {
+  animation: orbitSpin 78s linear infinite reverse;
+}
