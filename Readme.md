@@ -1,4 +1,4 @@
-# ProfileForge
+# ProfileHub
 
 A clean, minimalist user profile management application that allows users to view, edit, and update all their personal and account details in one centralized dashboard.
 
@@ -29,5 +29,5 @@ A clean, minimalist user profile management application that allows users to vie
 
 1. **Clone the repository**
    ```bash
-   git clone [https://github.com/anishi-23/ProfileForge.git](https://github.com/anishi-23/ProfileForge.git)
-   cd ProfileForge
+   git clone [https://github.com/anishi-23/ProfileHub.git](https://github.com/anishi-23/ProfileHub.git)
+   cd ProfileHub
