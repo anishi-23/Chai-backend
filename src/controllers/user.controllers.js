@@ -7,6 +7,7 @@ import {uploadOnCloudinary} from "../utils/cloudinary.js"
 import { ApiResponse } from "../utils/ApiResponse.js"
 //{} laga ke call krte hai jub humne export default na kiya ho tab
 import jwt from "jsonwebtoken"
+import { Aggregate } from "mongoose"
 
 const generateAccessAndRefreshToken = async(userId)=>{
   try{
@@ -398,6 +399,144 @@ const updateUserCoverImage= asyncHandler(async(req,res)=>{
     .status(200)
     .json(new ApiResponse(200,user,"Cover image updated successfully"))
 })
+
+
+
+
+//get User channel profile
+// subscribers ka count kaha s manage krenge
+const getUserChannelProfile = asyncHandler(async(req,res)=>{
+  const {username} = req.params
+  //username le lete h profile me s 
+  if(!username?.trim()){
+    throw new ApiError(400,"username is missing")
+  }
+  const channel= await User.aggregate([{
+    $match:{
+      username:username?.toLowerCase()
+      // humare pass jo username h usko username s match kr le subse pehle
+      // match b mongodb ka hi method hai
+    }
+},
+{
+  // ye lookup lga h ki ek channel ke kitne subscribers hai 
+    $lookup:{
+      from:"subscription",
+      // jo humne subscription.models.js me bnaya h vaha s Subscription pass hoga jo mangodb me jaake subscription  bn jayega
+      localFeild:"_id",
+      // user ko select kr rhe
+      foreignField:"channel",
+      // kaha s hume dekhna hai subscription.models.js me channel bnaya h na
+      // jis jis documents me channel  h uske channel ko select kr legeye usi s subscribers milenge
+      as: "subscribers"
+      // ye naam de rhe hum
+
+    }
+},
+{
+  // ye lookup hoga ke ek user ne kitne channels ko subscribe kiya h
+  $lookup:{
+    from:"subscription",
+    localFeild:"_id",
+    foreignField:"subscriber",
+    as:"SubscribeTo"
+  }
+},{
+  $addFields:{
+    subscribersCount:{
+      $size:"$subscribers"
+      // upar humne yahi naam diya h pehle lookup me
+    },
+    channelsSubscribedTo:{
+      $size:"$SubscribeTo"
+    },
+    // ye hum likh rhe h jisse hum frontend ko signal bhej ske ki follow button dikhana h ya followed user ki profile pe
+    isSubscribed:{
+      $cond:{
+        // ye cond hume true ya false return krta ha
+        if:{$in:[req.user?._id,$subscribers.subscriber]},
+        // isme hum indono ko compare kr rhe agr agr subscribers
+        //  model ke andr jo subscriber feild h usme user ka id h to vo subscriber hai
+        then: true,
+        else:false
+      }
+    }
+  }
+},
+// project btana h ki kya values pass krni h ye b flag ki trah work krta hai
+{
+  $project:{
+    fullname:1,
+    // jo b cheez pass krna h uske aage 1 mtlb uska flag on hai
+    username:1,
+    subscribersCount:1,
+     channelsSubscribedTo:1,
+     isSubscribed:1,
+     avatar:1,
+     coverImage:1,
+     email:1
+}
+}
+])
+  // aggregate mongodb ka method h jo ki aggregation ke kaam aata h
+  if(!channel?.length){
+    throw new ApiError(404,"Channel does not exist")
+  }
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200,channel[0],"User channel fetched successfully"))
+})
+
+
+
+
+// ye ai s likhwaya h kabhi time mile to smjh lenge
+const getWatchHistory = asyncHandler(async(req,res)=>{
+  const user = await User.aggregate([
+    {
+      $match: {
+        _id: req.user._id
+      }
+    },
+    {
+      $lookup: {
+        from: "videos",
+        localField: "watchHistory",
+        foreignField: "_id",
+        as: "watchHistory",
+        pipeline: [
+          {
+            $lookup: {
+              from: "users",
+              localField: "owner",
+              foreignField: "_id",
+              as: "owner",
+              pipeline: [
+                {
+                  $project: {
+                    fullname: 1,
+                    username: 1,
+                    avatar: 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            $addFields: {
+              owner: { $first: "$owner" }
+            }
+          }
+        ]
+      }
+    }
+  ])
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200,user[0]?.watchHistory ?? [],"Watch history fetched successfully"))
+})
 export {
     registerUser,
     loginUser,
@@ -407,5 +546,7 @@ export {
     getCurrentUser,
     updateAccountDetails,
     updateUserAvatar,
-    updateUserCoverImage
+    updateUserCoverImage,
+    getUserChannelProfile,
+    getWatchHistory
 }
